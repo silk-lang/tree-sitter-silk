@@ -3,11 +3,14 @@
 [
   (source_file)
   (function_declaration)
-  (lambda_expression)
+  (closure_expression)
   (block)
   (match_arm)
-  (impl_declaration)
+  (if_statement)
+  (while_statement)
+  (for_statement)
   (static_for_statement)
+  (impl_declaration)
 ] @local.scope
 
 ; Definitions
@@ -15,22 +18,23 @@
 (parameter
   name: (identifier) @local.definition)
 
-(binding_statement
+(closure_parameter
+  name: (identifier) @local.definition)
+
+(variable_declaration
   name: (identifier) @local.definition)
 
 (binding_pattern
   name: (identifier) @local.definition)
 
-(pattern_field
-  pattern: (identifier) @local.definition)
+(field_pattern
+  name: (identifier) @local.definition
+  !pattern)
 
 (static_for_statement
   name: (identifier) @local.definition)
 
 (function_declaration
-  name: (identifier) @local.definition)
-
-(constant_declaration
   name: (identifier) @local.definition)
 
 (type_parameter

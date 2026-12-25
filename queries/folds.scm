@@ -1,12 +1,14 @@
 [
   (block)
-  (struct_field_list)
+  (field_list)
+  (enum_body)
   (declaration_list)
-  (declaration_group)
-  (impl_body)
+  (declaration_block)
   (match_block)
+  (switch_statement)
   (import_member_list)
-  (field_initializer_list)
+  (initializer_list)
   (argument_list)
   (parameter_list)
+  (block_comment)
 ] @fold

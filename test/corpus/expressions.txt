@@ -1,14 +1,13 @@
 ================================================================================
-Operators and precedence
+Comparisons and type arguments
 ================================================================================
 
-fn f() -> () {
-  let a = -1 + 2 * 3 % 4 / 5 - 6
-  let b = x | y ^ z & w
-  let c = !done || ready && ~mask == 0
-  let d = items |> filter |> count
-  let e = &mut value.field
-  let g = move run make()
+fn f() {
+  a = b < c && d > (e)
+  a = f<T>(x)
+  a = Vec<[4]u8>.new(a)
+  a = b < c
+  a = Effect.catch<A, B>(|e| 0)
 }
 
 --------------------------------------------------------------------------------
@@ -17,244 +16,75 @@ fn f() -> () {
   (function_declaration
     (identifier)
     (parameter_list)
-    (return_type
-      (unit_type))
     (block
-      (binding_statement
-        (identifier)
-        (infix_expression
-          (infix_expression
-            (prefix_expression
-              (integer_literal))
-            (infix_expression
-              (infix_expression
-                (infix_expression
-                  (integer_literal)
-                  (integer_literal))
-                (integer_literal))
-              (integer_literal)))
-          (integer_literal)))
-      (binding_statement
-        (identifier)
-        (infix_expression
+      (expression_statement
+        (assignment_expression
           (identifier)
-          (infix_expression
-            (identifier)
-            (infix_expression
+          (binary_expression
+            (binary_expression
               (identifier)
-              (identifier)))))
-      (binding_statement
-        (identifier)
-        (infix_expression
-          (prefix_expression
-            (identifier))
-          (infix_expression
-            (identifier)
-            (infix_expression
-              (prefix_expression
-                (identifier))
-              (integer_literal)))))
-      (binding_statement
-        (identifier)
-        (pipeline_expression
-          (pipeline_expression
-            (identifier)
-            (identifier))
-          (identifier)))
-      (binding_statement
-        (identifier)
-        (borrow_expression
-          (field_projection_expression
-            (identifier)
-            (field_identifier))))
-      (binding_statement
-        (identifier)
-        (move_expression
-          (run_expression
-            (call_expression
+              (identifier))
+            (binary_expression
               (identifier)
-              (argument_list))))))))
-
-================================================================================
-Calls, members and projections
-================================================================================
-
-fn f() -> () {
-  let a = Vector<Element>.make()
-  let b = size<T>(value)
-  let c = pair.0
-  let d = pointer.*
-  let e = holder.drop()
-  let g = ParseState.peek(state, 1)
-}
-
---------------------------------------------------------------------------------
-
-(source_file
-  (function_declaration
-    (identifier)
-    (parameter_list)
-    (return_type
-      (unit_type))
-    (block
-      (binding_statement
-        (identifier)
-        (call_expression
-          (applied_member_expression
-            (applied_member_selector
-              (applied_type
-                (type_path
-                  (type_identifier))
-                (type_arguments
-                  (type_path
-                    (type_identifier))))
-              (identifier)))
-          (argument_list)))
-      (binding_statement
-        (identifier)
-        (infix_expression
-          (infix_expression
-            (identifier)
-            (identifier))
-          (grouped_expression
-            (identifier))))
-      (binding_statement
-        (identifier)
-        (ordinal_projection_expression
+              (parenthesized_expression
+                (identifier))))))
+      (expression_statement
+        (assignment_expression
           (identifier)
-          (integer_literal)))
-      (binding_statement
-        (identifier)
-        (referent_projection_expression
-          (identifier)))
-      (binding_statement
-        (identifier)
-        (call_expression
-          (field_projection_expression
-            (identifier)
-            (field_identifier))
-          (argument_list)))
-      (binding_statement
-        (identifier)
-        (call_expression
-          (field_projection_expression
-            (identifier)
-            (field_identifier))
-          (argument_list
-            (identifier)
-            (integer_literal)))))))
-
-================================================================================
-Literals and records
-================================================================================
-
-fn f() -> () {
-  let a = Point {x: 1, y: 2.5e3}
-  let b = Option<u8>.Some {value: 'x'}
-  let c = .{name: "silk", raw: r"\n", bytes: b"\x00"}
-  let d = [1_000, 0xff, 0b1010, 0o7]
-  let e = (1, 2,)
-  let g = ()
-  let h = 1h30m
-  let i = true
-  let j = """multi
-line"""
-}
-
---------------------------------------------------------------------------------
-
-(source_file
-  (function_declaration
-    (identifier)
-    (parameter_list)
-    (return_type
-      (unit_type))
-    (block
-      (binding_statement
-        (identifier)
-        (struct_literal_expression
-          (type_path
-            (type_identifier))
-          (field_initializer_list
-            (struct_field_initializer
-              (field_identifier)
-              (integer_literal))
-            (struct_field_initializer
-              (field_identifier)
-              (floating_literal)))))
-      (binding_statement
-        (identifier)
-        (applied_member_expression
-          (applied_member_selector
-            (applied_type
-              (type_path
-                (type_identifier))
+          (call_expression
+            (generic_expression
+              (identifier)
               (type_arguments
-                (type_path
-                  (type_identifier))))
-            (identifier))
-          (field_initializer_list
-            (struct_field_initializer
-              (field_identifier)
-              (character_literal)))))
-      (binding_statement
-        (identifier)
-        (contextual_record_literal_expression
-          (field_initializer_list
-            (struct_field_initializer
-              (field_identifier)
-              (string_literal
-                (string_content)))
-            (struct_field_initializer
-              (field_identifier)
-              (raw_string_literal))
-            (struct_field_initializer
-              (field_identifier)
-              (byte_string_literal
-                (escape_sequence))))))
-      (binding_statement
-        (identifier)
-        (array_literal_expression
-          (integer_literal)
-          (integer_literal)
-          (integer_literal)
-          (integer_literal)))
-      (binding_statement
-        (identifier)
-        (tuple_literal_expression
-          (integer_literal)
-          (integer_literal)))
-      (binding_statement
-        (identifier)
-        (unit_expression))
-      (binding_statement
-        (identifier)
-        (duration_literal))
-      (binding_statement
-        (identifier)
-        (boolean_literal))
-      (binding_statement
-        (identifier)
-        (string_literal)))))
+                (type_identifier)))
+            (argument_list
+              (identifier)))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (call_expression
+            (field_expression
+              (generic_expression
+                (identifier)
+                (type_arguments
+                  (array_type
+                    (number_literal)
+                    (type_identifier))))
+              (field_identifier))
+            (argument_list
+              (identifier)))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (binary_expression
+            (identifier)
+            (identifier))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (call_expression
+            (generic_expression
+              (field_expression
+                (identifier)
+                (field_identifier))
+              (type_arguments
+                (type_identifier)
+                (type_identifier)))
+            (argument_list
+              (closure_expression
+                (closure_parameters
+                  (closure_parameter
+                    (identifier)))
+                (number_literal)))))))))
 
 ================================================================================
-Lambdas, effects and match
+Precedence
 ================================================================================
 
-fn f() -> () {
-  let a = |x: i32| -> i32 { return x }
-  let b = effect || -> () ! Failure { return }
-  let c = effect {
-    return
-  }
-  let d = match place value {
-    Choice.None => { return }
-    -1 => 0
-    Option<T>.Some {value: Inner {..}} if value > 0 => value
-    Token t => 1
-    _ => compileError("unreachable")
-  }
-  let e = unsafe read(p)
+fn f() {
+  a = b + c * d == e << 1 || !g
+  a = b ? c : d ? e : g
+  a += run load() |> Effect.map(h)
+  a = -b.c[1]
 }
 
 --------------------------------------------------------------------------------
@@ -263,485 +93,447 @@ fn f() -> () {
   (function_declaration
     (identifier)
     (parameter_list)
-    (return_type
-      (unit_type))
     (block
-      (binding_statement
-        (identifier)
-        (lambda_expression
-          (lambda_parameter_list
-            (lambda_parameter
-              (identifier)
-              (type_path
-                (type_identifier))))
-          (return_type
-            (type_path
-              (type_identifier)))
-          (block
-            (return_statement
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (binary_expression
+            (binary_expression
+              (binary_expression
+                (identifier)
+                (binary_expression
+                  (identifier)
+                  (identifier)))
+              (binary_expression
+                (identifier)
+                (number_literal)))
+            (unary_expression
               (identifier)))))
-      (binding_statement
-        (identifier)
-        (lambda_expression
-          (lambda_parameter_list)
-          (return_type
-            (unit_type))
-          (failure_row
-            (type_path
-              (type_identifier)))
-          (block
-            (return_statement))))
-      (binding_statement
-        (identifier)
-        (effect_expression
-          (block
-            (return_statement))))
-      (binding_statement
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (conditional_expression
+            (identifier)
+            (identifier)
+            (conditional_expression
+              (identifier)
+              (identifier)
+              (identifier)))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (run_expression
+            (pipeline_expression
+              (call_expression
+                (identifier)
+                (argument_list))
+              (call_expression
+                (field_expression
+                  (identifier)
+                  (field_identifier))
+                (argument_list
+                  (identifier)))))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (unary_expression
+            (index_expression
+              (field_expression
+                (identifier)
+                (field_identifier))
+              (number_literal))))))))
+
+================================================================================
+Literals
+================================================================================
+
+fn f() {
+  a(0xFFu8, 1'000, 2.5e-3, 10usize, 0b101)
+  a("one" "two\n\u{1F600}", L"wide", 'a', '\'', 'ab')
+  a(true, nullptr)
+  a = b[1..n]
+  a = b[..]
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (number_literal)
+            (number_literal)
+            (number_literal)
+            (number_literal)
+            (number_literal))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (string_literal
+              (string_content)
+              (string_content)
+              (escape_sequence)
+              (escape_sequence))
+            (string_literal
+              (string_content))
+            (char_literal)
+            (char_literal)
+            (char_literal))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (boolean_literal)
+            (null_literal))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (index_expression
+            (identifier)
+            (range
+              (number_literal)
+              (identifier)))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (index_expression
+            (identifier)
+            (range)))))))
+
+================================================================================
+Initializers
+================================================================================
+
+fn f() {
+  a = { 1, 2 }
+  a = Point { .x = 1, .at.y = 2 }
+  a = shapes.Rect { w: 1 }
+  a = [2]u8 { 1, 2 }[..]
+  a = { .Sent(id) = { .final = true }, [3] = 4 }
+  a = .Some({})
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (initializer_list
+            (number_literal)
+            (number_literal))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (struct_literal
+            (identifier)
+            (initializer_list
+              (field_initializer
+                (variant_expression
+                  (field_identifier))
+                (number_literal))
+              (field_initializer
+                (field_expression
+                  (variant_expression
+                    (field_identifier))
+                  (field_identifier))
+                (number_literal))))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (struct_literal
+            (field_expression
+              (identifier)
+              (field_identifier))
+            (initializer_list
+              (field_initializer
+                (identifier)
+                (number_literal))))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (index_expression
+            (struct_literal
+              (array_type
+                (number_literal)
+                (type_identifier))
+              (initializer_list
+                (number_literal)
+                (number_literal)))
+            (range))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (initializer_list
+            (field_initializer
+              (call_expression
+                (variant_expression
+                  (field_identifier))
+                (argument_list
+                  (identifier)))
+              (initializer_list
+                (field_initializer
+                  (variant_expression
+                    (field_identifier))
+                  (boolean_literal))))
+            (field_initializer
+              (index_designator
+                (number_literal))
+              (number_literal)))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (call_expression
+            (variant_expression
+              (field_identifier))
+            (argument_list
+              (initializer_list))))))))
+
+================================================================================
+Closures and effects
+================================================================================
+
+fn f() {
+  a = |x| x + 1
+  a = move |x: u32, mut y| -> u32 ! E { return x }
+  a = || 0
+  a = effect { fail .Closed }
+  a = move b
+  a = try run c()
+  a = static { d() }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (closure_expression
+            (closure_parameters
+              (closure_parameter
+                (identifier)))
+            (binary_expression
+              (identifier)
+              (number_literal)))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (closure_expression
+            (closure_parameters
+              (closure_parameter
+                (identifier)
+                (type_identifier))
+              (closure_parameter
+                (identifier)))
+            (type_identifier)
+            (failure_row
+              (type_identifier))
+            (block
+              (expression_statement
+                (return_expression
+                  (identifier)))))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (closure_expression
+            (closure_parameters)
+            (number_literal))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (effect_block
+            (block
+              (expression_statement
+                (fail_expression
+                  (variant_expression
+                    (field_identifier))))))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (move_expression
+            (identifier))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (try_expression
+            (run_expression
+              (call_expression
+                (identifier)
+                (argument_list))))))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (static_block
+            (block
+              (expression_statement
+                (call_expression
+                  (identifier)
+                  (argument_list))))))))))
+
+================================================================================
+Match
+================================================================================
+
+fn f() {
+  var a = match b {
+    .Some(v) if (v > 1) => v,
+    .Point { x, y: other } => x,
+    Kind.A | Kind.B => { return }
+    -1 => 0,
+    'a'..'z' => 1,
+    name => 2,
+    _ => 3,
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (variable_declaration
         (identifier)
         (match_expression
-          (match_access)
           (identifier)
           (match_block
             (match_arm
-              (enum_member_pattern
-                (type_identifier)
-                (identifier))
-              (block
-                (return_statement)))
-            (match_arm
-              (literal_pattern
-                (integer_literal))
-              (integer_literal))
-            (match_arm
-              (union_variant_pattern
-                (applied_member_selector
-                  (applied_type
-                    (type_path
-                      (type_identifier))
-                    (type_arguments
-                      (type_path
-                        (type_identifier))))
-                  (identifier))
-                (field_pattern_list
-                  (pattern_field
-                    (field_identifier)
-                    (nominal_pattern
-                      (type_path
-                        (type_identifier))
-                      (field_pattern_list
-                        (rest_pattern))))))
-              (infix_expression
-                (identifier)
-                (integer_literal))
+              (variant_pattern
+                (field_identifier)
+                (binding_pattern
+                  (identifier)))
+              (parenthesized_expression
+                (binary_expression
+                  (identifier)
+                  (number_literal)))
               (identifier))
             (match_arm
-              (binding_pattern
-                (type_path
-                  (type_identifier))
-                (identifier))
-              (integer_literal))
+              (variant_pattern
+                (field_identifier)
+                (field_pattern_list
+                  (field_pattern
+                    (identifier))
+                  (field_pattern
+                    (identifier)
+                    (binding_pattern
+                      (identifier)))))
+              (identifier))
             (match_arm
-              (universal_pattern)
-              (compile_error_expression
-                (string_literal
-                  (string_content)))))))
-      (binding_statement
-        (identifier)
-        (unsafe_expression
-          (call_expression
-            (identifier)
-            (argument_list
-              (identifier))))))))
+              (alternative_pattern
+                (variant_pattern
+                  (type_identifier)
+                  (field_identifier))
+                (variant_pattern
+                  (type_identifier)
+                  (field_identifier)))
+              (block
+                (expression_statement
+                  (return_expression))))
+            (match_arm
+              (negative_literal
+                (number_literal))
+              (number_literal))
+            (match_arm
+              (range_pattern
+                (char_literal)
+                (char_literal))
+              (number_literal))
+            (match_arm
+              (binding_pattern
+                (identifier))
+              (number_literal))
+            (match_arm
+              (wildcard_pattern)
+              (number_literal))))))))
 
-==================
-Contextual tuple literals
-==================
+================================================================================
+Contextual keywords as names
+================================================================================
 
-fn pairs() -> Pair {
-  let unit = .()
-  let one = .(a)
-  let borrowed = &.(count)
-  take(.(1, 2), .(true,))
-  return .(a, b)
+fn f() {
+  run = test + type.effect
+  run(in)
+  run (a, b)
+  run (a)
+  move.fail = send
+  a = effect ? 1 : 2
+  match effect { .Fade => {} }
+  a.default(b.match)
 }
 
----
+--------------------------------------------------------------------------------
 
 (source_file
   (function_declaration
     (identifier)
     (parameter_list)
-    (return_type
-      (type_path
-        (type_identifier)))
     (block
-      (binding_statement
-        (identifier)
-        (contextual_tuple_literal_expression))
-      (binding_statement
-        (identifier)
-        (contextual_tuple_literal_expression
-          (identifier)))
-      (binding_statement
-        (identifier)
-        (borrow_expression
-          (contextual_tuple_literal_expression
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (binary_expression
+            (identifier)
+            (field_expression
+              (identifier)
+              (field_identifier)))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
             (identifier))))
       (expression_statement
         (call_expression
           (identifier)
           (argument_list
-            (contextual_tuple_literal_expression
-              (integer_literal)
-              (integer_literal))
-            (contextual_tuple_literal_expression
-              (boolean_literal)))))
-      (return_statement
-        (contextual_tuple_literal_expression
+            (identifier)
+            (identifier))))
+      (expression_statement
+        (run_expression
+          (parenthesized_expression
+            (identifier))))
+      (expression_statement
+        (assignment_expression
+          (field_expression
+            (identifier)
+            (field_identifier))
+          (identifier)))
+      (expression_statement
+        (assignment_expression
           (identifier)
-          (identifier))))))
-
-==================
-Field init shorthand
-==================
-
-fn make(x: i32, y: i32) -> Point {
-  let label = .{x, name: "p"}
-  return Point {x, y}
-}
-
----
-
-(source_file
-  (function_declaration
-    (identifier)
-    (parameter_list
-      (parameter
-        (identifier)
-        (type_path
-          (type_identifier)))
-      (parameter
-        (identifier)
-        (type_path
-          (type_identifier))))
-    (return_type
-      (type_path
-        (type_identifier)))
-    (block
-      (binding_statement
-        (identifier)
-        (contextual_record_literal_expression
-          (field_initializer_list
-            (struct_field_initializer
-              (field_identifier))
-            (struct_field_initializer
-              (field_identifier)
-              (string_literal
-                (string_content))))))
-      (return_statement
-        (struct_literal_expression
-          (type_path
-            (type_identifier))
-          (field_initializer_list
-            (struct_field_initializer
-              (field_identifier))
-            (struct_field_initializer
-              (field_identifier))))))))
-
-==================
-Static field loops and computed variants
-==================
-
-fn build<T>() -> T {
-  let v = U.[variant] {}
-  return T { static for field in fields { [field]: 0 } }
-}
-
----
-
-(source_file
-  (function_declaration
-    (identifier)
-    (type_parameter_list
-      (type_parameter
-        (type_identifier)))
-    (parameter_list)
-    (return_type
-      (type_path
-        (type_identifier)))
-    (block
-      (binding_statement
-        (identifier)
-        (computed_variant_expression
-          (type_path
-            (type_identifier))
-          (identifier)
-          (field_initializer_list)))
-      (return_statement
-        (struct_literal_expression
-          (type_path
-            (type_identifier))
-          (field_initializer_list
-            (static_field_initializers
-              (identifier)
-              (identifier)
-              (computed_field_initializer
-                (identifier)
-                (integer_literal)))))))))
-
-================================================================================
-Literal, range and alternative patterns
-================================================================================
-
-fn f(c: char) -> i32 {
-  return match c {
-    -5..0 | 7 => 5
-    'a'..='z' | 'A'..='Z' => 1
-    '0'.. => 2
-    ..='\t' => 3
-    true => 4
-    Color.Red | Color.Blue => 6
-    _ => 0
-  }
-}
-
---------------------------------------------------------------------------------
-
-(source_file
-  (function_declaration
-    (identifier)
-    (parameter_list
-      (parameter
-        (identifier)
-        (type_path
-          (type_identifier))))
-    (return_type
-      (type_path
-        (type_identifier)))
-    (block
-      (return_statement
+          (conditional_expression
+            (identifier)
+            (number_literal)
+            (number_literal))))
+      (expression_statement
         (match_expression
           (identifier)
           (match_block
             (match_arm
-              (alternative_pattern
-                (range_pattern
-                  (integer_literal)
-                  (integer_literal))
-                (literal_pattern
-                  (integer_literal)))
-              (integer_literal))
-            (match_arm
-              (alternative_pattern
-                (range_pattern
-                  (character_literal)
-                  (character_literal))
-                (range_pattern
-                  (character_literal)
-                  (character_literal)))
-              (integer_literal))
-            (match_arm
-              (range_pattern
-                (character_literal))
-              (integer_literal))
-            (match_arm
-              (range_pattern
-                (character_literal))
-              (integer_literal))
-            (match_arm
-              (literal_pattern
-                (boolean_literal))
-              (integer_literal))
-            (match_arm
-              (alternative_pattern
-                (enum_member_pattern
-                  (type_identifier)
-                  (identifier))
-                (enum_member_pattern
-                  (type_identifier)
-                  (identifier)))
-              (integer_literal))
-            (match_arm
-              (universal_pattern)
-              (integer_literal))))))))
-
-================================================================================
-Lambda forms
-================================================================================
-
-fn f() -> () {
-  let a = xs.map(|x| x + 1)
-  let b = apply(|x: i32, mut y| -> i32 { return x * y }, 2)
-  let c = go(|| { log() })
-  let d = (|x| x) |> use
-  let e = |f: (fn(i32) -> i32), v: i32| f(v)
-  let g = effect |x| run step(x)
-  let h = effect |x: i32| -> i32
-    ! Problem
-    ? &Source {
-    return x
-  }
-}
-
---------------------------------------------------------------------------------
-
-(source_file
-  (function_declaration
-    (identifier)
-    (parameter_list)
-    (return_type
-      (unit_type))
-    (block
-      (binding_statement
-        (identifier)
+              (variant_pattern
+                (field_identifier))
+              (block)))))
+      (expression_statement
         (call_expression
-          (field_projection_expression
+          (field_expression
             (identifier)
             (field_identifier))
           (argument_list
-            (lambda_expression
-              (lambda_parameter_list
-                (lambda_parameter
-                  (identifier)))
-              (infix_expression
-                (identifier)
-                (integer_literal))))))
-      (binding_statement
-        (identifier)
-        (call_expression
-          (identifier)
-          (argument_list
-            (lambda_expression
-              (lambda_parameter_list
-                (lambda_parameter
-                  (identifier)
-                  (type_path
-                    (type_identifier)))
-                (lambda_parameter
-                  (identifier)))
-              (return_type
-                (type_path
-                  (type_identifier)))
-              (block
-                (return_statement
-                  (infix_expression
-                    (identifier)
-                    (identifier)))))
-            (integer_literal))))
-      (binding_statement
-        (identifier)
-        (call_expression
-          (identifier)
-          (argument_list
-            (lambda_expression
-              (lambda_parameter_list)
-              (block
-                (expression_statement
-                  (call_expression
-                    (identifier)
-                    (argument_list))))))))
-      (binding_statement
-        (identifier)
-        (pipeline_expression
-          (grouped_expression
-            (lambda_expression
-              (lambda_parameter_list
-                (lambda_parameter
-                  (identifier)))
-              (identifier)))
-          (identifier)))
-      (binding_statement
-        (identifier)
-        (lambda_expression
-          (lambda_parameter_list
-            (lambda_parameter
+            (field_expression
               (identifier)
-              (parenthesized_type
-                (callable_type
-                  (type_path
-                    (type_identifier))
-                  (type_path
-                    (type_identifier)))))
-            (lambda_parameter
-              (identifier)
-              (type_path
-                (type_identifier))))
-          (call_expression
-            (identifier)
-            (argument_list
-              (identifier)))))
-      (binding_statement
-        (identifier)
-        (lambda_expression
-          (lambda_parameter_list
-            (lambda_parameter
-              (identifier)))
-          (run_expression
-            (call_expression
-              (identifier)
-              (argument_list
-                (identifier))))))
-      (binding_statement
-        (identifier)
-        (lambda_expression
-          (lambda_parameter_list
-            (lambda_parameter
-              (identifier)
-              (type_path
-                (type_identifier))))
-          (return_type
-            (type_path
-              (type_identifier)))
-          (failure_row
-            (type_path
-              (type_identifier)))
-          (requirement_row
-            (reference_type
-              (type_path
-                (type_identifier))))
-          (block
-            (return_statement
-              (identifier))))))))
-
-================================================================================
-Specialized items as arguments
-================================================================================
-
-fn callbacks<A, E>() -> () {
-  drive(completed<A, E>, suspended<A, E>)
-}
-
---------------------------------------------------------------------------------
-
-(source_file
-  (function_declaration
-    name: (identifier)
-    type_parameters: (type_parameter_list
-      (type_parameter
-        name: (type_identifier))
-      (type_parameter
-        name: (type_identifier)))
-    parameters: (parameter_list)
-    return_type: (return_type
-      (unit_type))
-    body: (block
-      (expression_statement
-        (call_expression
-          function: (identifier)
-          arguments: (argument_list
-            (specialized_item_expression
-              type: (type_path
-                (type_identifier))
-              arguments: (type_arguments
-                (type_path
-                  (type_identifier))
-                (type_path
-                  (type_identifier))))
-            (specialized_item_expression
-              type: (type_path
-                (type_identifier))
-              arguments: (type_arguments
-                (type_path
-                  (type_identifier))
-                (type_path
-                  (type_identifier))))))))))
+              (field_identifier))))))))

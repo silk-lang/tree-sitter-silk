@@ -2,4 +2,4 @@
 ("[" @open "]" @close)
 ("{" @open "}" @close)
 (type_arguments "<" @open ">" @close)
-(type_parameter_list "<" @open ">" @close)
+(type_parameters "<" @open ">" @close)

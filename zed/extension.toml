@@ -11,7 +11,7 @@ repository = "https://github.com/silk-lang/tree-sitter-silk"
 repository = "https://github.com/silk-lang/tree-sitter-silk"
 rev = "97c42e5d544a5d3f46e4844c2e9162e0a1cd7440"
 
-# Runs `silk lsp` from the silk tool on PATH; see src/lib.rs.
+# Runs `silk lsp` with the compiler on PATH; see src/lib.rs.
 [language_servers.silk]
 name = "Silk"
 languages = ["Silk"]

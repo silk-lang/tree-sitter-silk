@@ -2,6 +2,7 @@ name = "Silk"
 grammar = "silk"
 path_suffixes = ["silk"]
 line_comments = ["// ", "/// ", "//! "]
+block_comment = { start = "/*", prefix = "", end = "*/", tab_size = 1 }
 tab_size = 2
 hard_tabs = false
 brackets = [
