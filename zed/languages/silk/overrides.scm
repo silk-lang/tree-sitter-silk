@@ -1,2 +1,3 @@
 [(line_comment) (doc_comment) (module_doc_comment)] @comment.inclusive
-[(string_literal) (raw_string_literal) (byte_string_literal) (character_literal)] @string
+(block_comment) @comment
+[(string_literal) (char_literal)] @string

@@ -4,20 +4,27 @@ Comments
 
 //! Module documentation.
 
-/// Declaration documentation.
-// An ordinary comment.
-fn f() -> () {} // trailing
+// Ordinary.
+//// Also ordinary.
+/* Block
+   comment /* which does not nest */
+/// Documentation.
+const a = 1 // trailing
+const b = /* inside */ 2
 
 --------------------------------------------------------------------------------
 
 (source_file
   (module_doc_comment)
-  (doc_comment)
   (line_comment)
-  (function_declaration
+  (line_comment)
+  (block_comment)
+  (doc_comment)
+  (variable_declaration
     (identifier)
-    (parameter_list)
-    (return_type
-      (unit_type))
-    (block))
-  (line_comment))
+    (number_literal))
+  (line_comment)
+  (variable_declaration
+    (identifier)
+    (block_comment)
+    (number_literal)))

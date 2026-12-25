@@ -4,12 +4,9 @@ A [tree-sitter](https://tree-sitter.github.io/) grammar for [Silk](https://githu
 Editors built on tree-sitter (Neovim, Helix, Zed, Emacs) use it for highlighting, folding,
 indentation, symbol outlines and structural selection.
 
-The grammar follows the native parser in
-[`compiler/src/parser`](https://github.com/silk-lang/silk/tree/main/compiler/src/parser) and the
-lexer in [`compiler/src/lexer`](https://github.com/silk-lang/silk/tree/main/compiler/src/lexer).
-Node names mirror the parser's `NodeKind` names in snake case, so `StructLiteralExpression`
-becomes `struct_literal_expression`. CI parses every `.silk` file in `compiler/`, `stdlib/` and
-`examples/` of silk-lang/silk and fails on any error node.
+The grammar follows the parser and lexer in
+[`compiler/src/lang`](https://github.com/silk-lang/silk/tree/main/compiler/src/lang). CI parses every
+`.silk` file of silk-lang/silk and fails on any error node.
 
 ## Develop
 
@@ -22,14 +19,13 @@ bun run parse-silk ../silk  # parse a silk-lang/silk checkout
 
 `src/parser.c` is generated but committed, because editors build the grammar straight from this
 repository. Regenerate it after every change to `grammar.js`; CI checks that it is up to date.
-Generation takes a minute or two.
 
 ## Layout
 
 | Path                     | Contents                                                     |
 | ------------------------ | ------------------------------------------------------------ |
 | `grammar.js`             | The grammar                                                  |
-| `src/scanner.c`          | Keeps an index `[` on its operand's line                     |
+| `src/scanner.c`          | Statement ends, type arguments and contextual keywords       |
 | `queries/highlights.scm` | Highlight captures (standard names shared by most editors)   |
 | `queries/locals.scm`     | Scopes, definitions and references                           |
 | `queries/tags.scm`       | Symbol outline and code navigation                           |
@@ -41,28 +37,26 @@ Generation takes a minute or two.
 
 ## Notes on the grammar
 
-- Silk has no statement terminator. A statement ends where the next one begins, as in the native
-  parser, so `a\n(b)` is a call and `a\n-1` is a subtraction. Indexing is the exception: `[`
-  cannot start an index on a new line.
-- `f<T>(x)`, `Option<T>.Some` and `Box<T> {..}` are resolved against comparisons with GLR
-  conflicts, the way the native parser's angle-bracket lookahead does.
-- Contextual words (`where`, `in`, `provides`, `from`, `at`, `use`, `some`, `with`, `module`,
-  `test`, `place`, `typeof`, `Without`, `align`, `addrspace`) are keywords only where the grammar
-  expects them, and identifiers everywhere else.
+- Silk has no statement terminator. A statement ends at a line break or a closing brace, unless the
+  next line starts with an operator such as `.`, `|>` or `+`. So `a\n(b)` and `a\n*b` are two
+  statements each. `src/scanner.c` finds those ends.
+- `<` after an expression opens type arguments when a matching `>` follows and what comes next can
+  follow a generic name, as in `f<T>(x)` and `Vec<u8>.new(a)`. Otherwise it is a comparison.
+- `ambient`, `dyn`, `effect`, `fail`, `in`, `interface`, `move`, `owned`, `run`, `send`, `suspend`,
+  `test` and `type` are keywords only before certain text, and names everywhere else. No word is a
+  keyword after a dot. The scanner decides both.
+- `x { .a = 1 }` is a literal, except where the braces are the body of a `match` or an `if let`.
 
 ## Editors
 
 ### Zed
 
 `zed/` is a Zed extension built on this grammar, with highlighting, outline, bracket matching,
-indentation and Vim text objects. It also starts the Silk language server, `silk lsp`, from the
-`silk` tool on PATH, which serves with the Silk version each folder pins. When that version is
-missing, the extension enables the launcher's automatic installation before the server starts.
-The first launch may take longer while the toolchain downloads. This requires the `silk` launcher
-to be installed; it does not change your default Silk version or the project's pin.
+indentation and Vim text objects. It also starts the compiler's language server, `silk lsp`, with
+the `silk` on PATH. The installer puts it in `~/.silk/bin`, so add that directory to PATH. The server
+needs a release that ships `silk-lsp` next to `silk`.
 
-To use a custom launcher or a directly installed compiler (`silkc`), set its absolute path in
-Zed's settings. Both accept the `lsp` argument:
+To use a compiler you built, set its path in Zed's settings:
 
 ```json
 { "lsp": { "silk": { "binary": { "path": "/path/to/silk", "arguments": ["lsp"] } } } }
@@ -70,23 +64,6 @@ Zed's settings. Both accept the `lsp` argument:
 
 To try it, install Rust with rustup (Zed builds the extension to WebAssembly), open the command
 palette in Zed, run **zed: install dev extension** and pick the `zed/` folder.
-
-Automatic installation is enabled by default. To disable it, set `auto_install` to `false`
-in Zed's settings:
-
-```json
-{ "lsp": { "silk": { "settings": { "auto_install": false } } } }
-```
-
-An explicit `auto_install` value takes precedence over `SILK_AUTO_INSTALL` in both
-`lsp.silk.binary.env` and the shell. When omitted, the extension honors that environment
-variable (Zed's binary environment wins over the shell), defaulting to automatic installation
-when neither sets it. Restart the language server after changing this startup setting.
-
-With automatic installation disabled, run `silk use` from the project root to install its
-required version, then **editor: restart language server** with a `.silk` file active. Use
-`silk use which` to inspect the selected version. A direct `silkc` path always uses that compiler;
-it bypasses the launcher's version selection and automatic installation.
 
 `zed/languages/silk/highlights.scm` is generated from `queries/highlights.scm` with Zed's capture
 names (`bun run zed-queries`), so edit the shared query, not the copy. `zed/extension.toml` pins
@@ -123,6 +100,7 @@ name = "silk"
 scope = "source.silk"
 file-types = ["silk"]
 comment-token = "//"
+block-comment-tokens = { start = "/*", end = "*/" }
 indent = { tab-width = 2, unit = "  " }
 
 [[grammar]]

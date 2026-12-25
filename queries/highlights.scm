@@ -7,19 +7,32 @@
 
 (identifier) @variable
 
+(field_identifier) @property
+
 (type_identifier) @type
 
 (namespace_identifier) @module
 
-(field_identifier) @property
-
 (lifetime) @label
 
+((identifier) @variable.builtin
+  (#eq? @variable.builtin "self"))
+
+; A capitalized name in an expression, such as `Vec` in `Vec<u8>.new(a)`, is a type.
+((identifier) @type
+  (#match? @type "^[A-Z]"))
+
 ((identifier) @constant
-  (#match? @constant "^[A-Z][A-Z0-9_]+$"))
+  (#match? @constant "^_?[A-Z][A-Z0-9_]+$"))
+
+((field_identifier) @constant
+  (#match? @constant "^_?[A-Z][A-Z0-9_]+$"))
+
+((identifier) @type.builtin
+  (#match? @type.builtin "^(void|bool|char|short|int|long|float|double|signed|unsigned|usize|isize|str|never|Self|[iuf][0-9]+)$"))
 
 ((type_identifier) @type.builtin
-  (#match? @type.builtin "^(bool|char|string|u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize|f32|f64)$"))
+  (#match? @type.builtin "^(void|bool|char|short|int|long|float|double|signed|unsigned|usize|isize|str|never|Self|[iuf][0-9]+)$"))
 
 (type_parameter
   name: (type_identifier) @type.parameter)
@@ -35,170 +48,163 @@
 (parameter
   name: (identifier) @variable.parameter)
 
-(constant_declaration
+(closure_parameter
+  name: (identifier) @variable.parameter)
+
+((parameter
+  name: (identifier) @variable.builtin)
+  (#eq? @variable.builtin "self"))
+
+(constant_parameter
   name: (identifier) @constant)
 
-(package_parameter_declaration
-  name: (identifier) @constant)
+(field_declaration
+  name: (identifier) @property)
 
-(foreign_static_declaration
-  name: (identifier) @variable)
-
-(export_static_declaration
-  name: (identifier) @variable)
-
-(enum_member
-  name: (identifier) @constant)
-
-(union_variant
+(enum_variant
   name: (identifier) @constructor)
-
-(impl_operation
-  name: (identifier) @function)
 
 (import_path
   (identifier) @module)
 
-(import_alias
-  name: (identifier) @module)
+(import_declaration
+  alias: (import_alias
+    name: (identifier) @module))
 
-(import_member
-  name: (identifier) @type)
+(attribute_item
+  (identifier) @attribute)
 
-(directive
-  "@" @attribute
-  name: (identifier) @attribute)
+; Variants and members
 
-(directive_argument
+((field_expression
+  field: (field_identifier) @constructor)
+  (#match? @constructor "^[A-Z]([A-Za-z0-9]*[a-z][A-Za-z0-9]*)?$"))
+
+(variant_expression
+  name: (field_identifier) @property)
+
+((variant_expression
+  name: (field_identifier) @constructor)
+  (#match? @constructor "^[A-Z]"))
+
+(variant_pattern
+  name: (field_identifier) @constructor)
+
+(field_pattern
   name: (identifier) @property)
 
-(reference_type
-  role: (identifier) @type)
+(field_initializer
+  name: (identifier) @property)
 
-; Calls and members
+(view_type
+  (identifier) @property)
+
+; Calls
 
 (call_expression
   function: (identifier) @function.call)
 
 (call_expression
-  function: (field_projection_expression
+  function: (generic_expression
+    value: (identifier) @function.call))
+
+(call_expression
+  function: (field_expression
     field: (field_identifier) @function.method.call))
 
 (call_expression
-  function: (applied_member_expression
-    selector: (applied_member_selector
-      member: (identifier) @function.call)))
+  function: (generic_expression
+    value: (field_expression
+      field: (field_identifier) @function.method.call)))
 
-(applied_member_selector
-  member: (identifier) @constructor)
+((call_expression
+  function: (field_expression
+    field: (field_identifier) @constructor))
+  (#match? @constructor "^[A-Z]"))
 
-(enum_member_pattern
-  type: (type_identifier) @type
-  member: (identifier) @constructor)
+(type_call
+  function: (qualified_type
+    name: (type_identifier) @function.method.call))
 
-(binding_pattern
-  name: (identifier) @variable)
+(type_call
+  function: (generic_type
+    type: (qualified_type
+      name: (type_identifier) @function.method.call)))
 
-(pattern_field
-  pattern: (identifier) @variable)
-
-; A capitalized receiver such as `Vector` or `TokenKind` names a type or namespace.
-(field_projection_expression
-  value: (identifier) @type
-  (#match? @type "^[A-Z]"))
-
-((field_projection_expression
-  field: (field_identifier) @constant)
-  (#match? @constant "^[A-Z]"))
+(builtin
+  "@" @function.builtin
+  name: (identifier) @function.builtin)
 
 ; Keywords
 
 [
+  "var"
+  "const"
+  "let"
   "struct"
-  "tuple"
   "enum"
   "union"
-  "type"
-  "service"
   "interface"
-  "role"
   "impl"
-  "const"
-  "param"
-  "let"
+  "type"
+  "test"
+  "typeof"
+  "dyn"
+  "in"
+  "assert"
 ] @keyword
 
-[
-  "fn"
-] @keyword.function
+"fn" @keyword.function
 
 [
   "effect"
   "run"
+  "suspend"
 ] @keyword.coroutine
 
 [
   "return"
   "fail"
+  "try"
 ] @keyword.return
 
 [
   "if"
   "else"
   "match"
+  "switch"
+  "case"
+  "default"
 ] @keyword.conditional
 
 [
   "while"
   "for"
-  "break"
-  "continue"
+  "do"
+  (break_expression)
+  (continue_expression)
 ] @keyword.repeat
 
 [
   "import"
   "as"
+  "c"
 ] @keyword.import
 
 [
-  "pub"
+  (visibility)
   "static"
   "unsafe"
   "extern"
   "export"
+  "inline"
   "mut"
-  "once"
+  "owned"
   "move"
-  "drop"
-  "const"
+  "send"
+  "ambient"
+  "_Thread_local"
 ] @keyword.modifier
-
-(erased_type "any" @keyword)
-
-(visibility) @keyword.modifier
-
-(callable_mode) @keyword.modifier
-
-(test_marker) @keyword.modifier
-
-(match_access) @keyword.modifier
-
-[
-  "where"
-  "in"
-  "provides"
-  "from"
-  "at"
-  "use"
-  "some"
-  "typeof"
-  "align"
-  "addrspace"
-] @keyword
-
-"Without" @type.builtin
-
-"compileError" @function.builtin
 
 ; Operators and punctuation
 
@@ -208,11 +214,15 @@
   "*"
   "/"
   "%"
+  "++"
+  "--"
   "!"
   "~"
   "&"
   "|"
   "^"
+  "<<"
+  ">>"
   "&&"
   "||"
   "|>"
@@ -221,32 +231,40 @@
   "<="
   ">="
   "="
+  "+="
+  "-="
+  "*="
+  "/="
+  "%="
+  "&="
+  "|="
+  "^="
+  "<<="
+  ">>="
   "->"
   "=>"
   "?"
-  "?*"
-  "#"
+  ".."
+  "..."
 ] @operator
 
-(infix_expression
+(binary_expression
   operator: [
     "<"
     ">"
   ] @operator)
 
-(rest_pattern) @operator
-
-(range_pattern [".." "..="] @operator)
-
-(alternative_pattern "|" @operator)
-
 (variadic_marker) @operator
+
+(rest_pattern) @operator
 
 [
   "("
   ")"
   "["
   "]"
+  "[["
+  "]]"
   "{"
   "}"
 ] @punctuation.bracket
@@ -257,44 +275,44 @@
     ">"
   ] @punctuation.bracket)
 
-(type_parameter_list
+(type_parameters
   [
     "<"
     ">"
   ] @punctuation.bracket)
 
+(closure_parameters "|" @punctuation.bracket)
+
 [
   ","
   "."
   ":"
+  "::"
   ";"
 ] @punctuation.delimiter
 
 ; Literals
 
-(integer_literal) @number
-
-(floating_literal) @number.float
-
-(duration_literal) @number
+(number_literal) @number
 
 (boolean_literal) @boolean
 
-(character_literal) @character
+(null_literal) @constant.builtin
 
-[
-  (string_literal)
-  (raw_string_literal)
-  (byte_string_literal)
-] @string
+(char_literal) @character
+
+(string_literal) @string
 
 (escape_sequence) @string.escape
 
-(universal_pattern) @variable.builtin
+(wildcard_pattern) @variable.builtin
 
 ; Comments
 
-(line_comment) @comment
+[
+  (line_comment)
+  (block_comment)
+] @comment
 
 [
   (doc_comment)

@@ -9,9 +9,9 @@ repository = "https://github.com/silk-lang/tree-sitter-silk"
 # The grammar is this repository. Bump rev to a newer main commit after grammar changes.
 [grammars.silk]
 repository = "https://github.com/silk-lang/tree-sitter-silk"
-rev = "97c42e5d544a5d3f46e4844c2e9162e0a1cd7440"
+rev = "ce352f04734aec8926c8b5df2d2e0556bd3da1e0"
 
-# Runs `silk lsp` from the silk tool on PATH; see src/lib.rs.
+# Runs `silk lsp` with the compiler on PATH; see src/lib.rs.
 [language_servers.silk]
 name = "Silk"
 languages = ["Silk"]

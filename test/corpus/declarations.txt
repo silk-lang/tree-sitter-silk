@@ -2,10 +2,11 @@
 Imports
 ================================================================================
 
-import silk.vector
-import lexer.Token {Token, TokenKind as Kind,}
-pub import parser.Node as Nodes {NodeKind}
-import mod.type {Thing}
+import std.collections.vec { Vec, ByteBuf as Bytes }
+import lang.effect as effects
+import c "stdio.h" as stdio
+pub import std.testing
+test import std.testing { expectOk }
 
 --------------------------------------------------------------------------------
 
@@ -13,9 +14,6 @@ import mod.type {Thing}
   (import_declaration
     (import_path
       (identifier)
-      (identifier)))
-  (import_declaration
-    (import_path
       (identifier)
       (identifier))
     (import_member_list
@@ -26,15 +24,21 @@ import mod.type {Thing}
         (import_alias
           (identifier)))))
   (import_declaration
-    (visibility)
     (import_path
       (identifier)
       (identifier))
     (import_alias
-      (identifier))
-    (import_member_list
-      (import_member
-        (identifier))))
+      (identifier)))
+  (import_declaration
+    (string_literal
+      (string_content))
+    (import_alias
+      (identifier)))
+  (import_declaration
+    (visibility)
+    (import_path
+      (identifier)
+      (identifier)))
   (import_declaration
     (import_path
       (identifier)
@@ -44,153 +48,122 @@ import mod.type {Thing}
         (identifier)))))
 
 ================================================================================
-Structs and tuples
+Structs, unions and enums
 ================================================================================
 
-pub struct Point<T: Copy> {
-  pub x: T,
-  y: T,
+/// A documented struct.
+pub owned struct Span<'a, T: Copy + 'a> {
+  pub start: usize,
+  view: &'a [T],
+  type: str = "none",
 }
-extern "c" struct Handle {}
-tuple Pair<A, B>(A, B)
+
+struct Later
+
+union Bits { whole: u64, half: [2]u32 }
+
+pub enum Code : u8 { Ok = 0, Failed = 1 }
+
+enum Event { Key(u32, bool), Move { x: i32, y: i32 }, Closed }
 
 --------------------------------------------------------------------------------
 
 (source_file
+  (doc_comment)
   (struct_declaration
     (visibility)
     (type_identifier)
-    (type_parameter_list
+    (type_parameters
+      (lifetime_parameter
+        (lifetime))
       (type_parameter
         (type_identifier)
-        (type_path
-          (type_identifier))))
-    (struct_field_list
-      (struct_field
+        (type_identifier)
+        (lifetime)))
+    (field_list
+      (field_declaration
         (visibility)
-        (field_identifier)
-        (type_path
-          (type_identifier)))
-      (struct_field
-        (field_identifier)
-        (type_path
-          (type_identifier)))))
-  (struct_declaration
-    (string_literal
-      (string_content))
-    (type_identifier)
-    (struct_field_list))
-  (tuple_declaration
-    (type_identifier)
-    (type_parameter_list
-      (type_parameter
-        (type_identifier))
-      (type_parameter
-        (type_identifier)))
-    (type_path
-      (type_identifier))
-    (type_path
-      (type_identifier))))
-
-================================================================================
-Enums and unions
-================================================================================
-
-enum (u8) Color {
-  Red = 1,
-  Green = -2,
-  Blue,
-}
-pub union Option<T> {
-  None,
-  Some {pub value: T},
-}
-
---------------------------------------------------------------------------------
-
-(source_file
-  (enum_declaration
-    (type_path
-      (type_identifier))
-    (type_identifier)
-    (enum_member
-      (identifier)
-      (integer_literal))
-    (enum_member
-      (identifier)
-      (integer_literal))
-    (enum_member
-      (identifier)))
-  (union_declaration
-    (visibility)
-    (type_identifier)
-    (type_parameter_list
-      (type_parameter
-        (type_identifier)))
-    (union_variant
-      (identifier))
-    (union_variant
-      (identifier)
-      (union_variant_field
-        (visibility)
-        (field_identifier)
-        (type_path
-          (type_identifier))))))
-
-================================================================================
-Aliases, roles, constants and parameters
-================================================================================
-
-type Bytes = &[u8]
-role Clock
-pub const LIMIT: usize = 64
-param depth: u32 = 8 where depth < 100
-
---------------------------------------------------------------------------------
-
-(source_file
-  (type_alias_declaration
-    (type_identifier)
-    (slice_type
-      (type_path
-        (type_identifier))))
-  (role_declaration
-    (type_identifier))
-  (constant_declaration
-    (visibility)
-    (identifier)
-    (type_path
-      (type_identifier))
-    (integer_literal))
-  (package_parameter_declaration
-    (identifier)
-    (type_path
-      (type_identifier))
-    (integer_literal)
-    (package_parameter_validation
-      (infix_expression
         (identifier)
-        (integer_literal)))))
+        (type_identifier))
+      (field_declaration
+        (identifier)
+        (reference_type
+          (lifetime)
+          (slice_type
+            (type_identifier))))
+      (field_declaration
+        (identifier)
+        (type_identifier)
+        (string_literal
+          (string_content)))))
+  (struct_declaration
+    (type_identifier))
+  (union_declaration
+    (type_identifier)
+    (field_list
+      (field_declaration
+        (identifier)
+        (type_identifier))
+      (field_declaration
+        (identifier)
+        (array_type
+          (number_literal)
+          (type_identifier)))))
+  (enum_declaration
+    (visibility)
+    (type_identifier)
+    (type_identifier)
+    (enum_body
+      (enum_variant
+        (identifier)
+        (number_literal))
+      (enum_variant
+        (identifier)
+        (number_literal))))
+  (enum_declaration
+    (type_identifier)
+    (enum_body
+      (enum_variant
+        (identifier)
+        (type_identifier)
+        (type_identifier))
+      (enum_variant
+        (identifier)
+        (field_list
+          (field_declaration
+            (identifier)
+            (type_identifier))
+          (field_declaration
+            (identifier)
+            (type_identifier))))
+      (enum_variant
+        (identifier)))))
 
 ================================================================================
-Services, interfaces and impls
+Interfaces and implementations
 ================================================================================
 
-service Log {
-  effect fn write(text: string) -> ()
+pub ambient interface Clock {
+  fn now(self: &mut Self) -> u64
+  type Instant
 }
-interface Hash<T> {
-  fn hash(value: &T) -> u64
+
+suspend interface Runtime {}
+
+impl Clock for Fake {
+  type Instant = u64
+  fn now(self: &mut Self) -> u64 { return self.at }
 }
-impl<T> Hash<T> for Box<T> where T in Hashable {
-  hash: boxHash
-  pub fn drop(self: &mut Box<T>) -> () {}
-}
+
+unsafe impl<T: Send> Send for Mutex<T> {}
+
+impl<'a> !Sync for Arena<'a> {}
 
 --------------------------------------------------------------------------------
 
 (source_file
-  (service_declaration
+  (interface_declaration
+    (visibility)
     (type_identifier)
     (declaration_list
       (function_declaration
@@ -198,269 +171,306 @@ impl<T> Hash<T> for Box<T> where T in Hashable {
         (parameter_list
           (parameter
             (identifier)
-            (type_path
+            (reference_type
               (type_identifier))))
-        (return_type
-          (unit_type)))))
+        (type_identifier))
+      (type_declaration
+        (type_identifier))))
   (interface_declaration
     (type_identifier)
-    (type_parameter_list
-      (type_parameter
-        (type_identifier)))
-    (declaration_list
-      (function_declaration
-        (identifier)
-        (parameter_list
-          (parameter
-            (identifier)
-            (reference_type
-              (type_path
-                (type_identifier)))))
-        (return_type
-          (type_path
-            (type_identifier))))))
+    (declaration_list))
   (impl_declaration
-    (type_parameter_list
-      (type_parameter
-        (type_identifier)))
-    (applied_type
-      (type_path
+    (type_identifier)
+    (type_identifier)
+    (declaration_list
+      (type_declaration
+        (type_identifier)
         (type_identifier))
-      (type_arguments
-        (type_path
-          (type_identifier))))
-    (applied_type
-      (type_path
-        (type_identifier))
-      (type_arguments
-        (type_path
-          (type_identifier))))
-    (where_clause
-      (membership_constraint
-        (type_path
-          (type_identifier))
-        (type_path
-          (type_identifier))))
-    (impl_body
-      (impl_operation
-        (identifier)
-        (type_path
-          (type_identifier)))
       (function_declaration
-        (visibility)
         (identifier)
         (parameter_list
           (parameter
             (identifier)
             (reference_type
-              (applied_type
-                (type_path
-                  (type_identifier))
-                (type_arguments
-                  (type_path
-                    (type_identifier)))))))
-        (return_type
-          (unit_type))
-        (block)))))
+              (type_identifier))))
+        (type_identifier)
+        (block
+          (expression_statement
+            (return_expression
+              (field_expression
+                (identifier)
+                (field_identifier))))))))
+  (impl_declaration
+    (type_parameters
+      (type_parameter
+        (type_identifier)
+        (type_identifier)))
+    (type_identifier)
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (type_identifier)))
+    (declaration_list))
+  (impl_declaration
+    (type_parameters
+      (lifetime_parameter
+        (lifetime)))
+    (type_identifier)
+    (generic_type
+      (type_identifier)
+      (type_arguments
+        (lifetime)))
+    (declaration_list)))
 
 ================================================================================
-Foreign declarations
+Functions
 ================================================================================
 
-unsafe extern "c" static errno: i32 as "errno"
-export "c" static version: u32 = 1
-pub unsafe extern "c" fn write(fd: i32, data: *const u8, ...) -> isize as "write"
-export "c" fn entry() -> i32 {
-  return 0
-}
+pub fn main() {}
+
+[[gnu::always_inline]]
+pub export fn add(a: i32, b: i32) -> i32 { return a + b }
+
+extern fn printf(fmt: *const char, ...) -> i32
+
+pub effect fn load<T, !E, ?R>(task: Effect<T ! E ? R>, name: str) -> T ! E, IoError ? R, Clock {}
+
+fn drop(run: u32) {}
 
 --------------------------------------------------------------------------------
 
 (source_file
-  (foreign_static_declaration
-    (string_literal
-      (string_content))
-    (identifier)
-    (type_path
-      (type_identifier))
-    (symbol_name
-      (string_literal
-        (string_content))))
-  (export_static_declaration
-    (string_literal
-      (string_content))
-    (identifier)
-    (type_path
-      (type_identifier))
-    (integer_literal))
   (function_declaration
     (visibility)
-    (foreign_marker
-      (string_literal
-        (string_content)))
+    (identifier)
+    (parameter_list)
+    (block))
+  (function_declaration
+    (attribute
+      (attribute_item
+        (identifier)
+        (identifier)))
+    (visibility)
+    (function_modifiers)
     (identifier)
     (parameter_list
       (parameter
         (identifier)
-        (type_path
-          (type_identifier)))
+        (type_identifier))
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (type_identifier)
+    (block
+      (expression_statement
+        (return_expression
+          (binary_expression
+            (identifier)
+            (identifier))))))
+  (function_declaration
+    (function_modifiers)
+    (identifier)
+    (parameter_list
       (parameter
         (identifier)
         (pointer_type
-          (type_path
-            (type_identifier))))
+          (type_identifier)))
       (variadic_marker))
-    (return_type
-      (type_path
+    (type_identifier))
+  (function_declaration
+    (visibility)
+    (function_modifiers)
+    (identifier)
+    (type_parameters
+      (type_parameter
+        (type_identifier))
+      (row_parameter
+        (type_identifier))
+      (row_parameter
         (type_identifier)))
-    (symbol_name
+    (parameter_list
+      (parameter
+        (identifier)
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (type_identifier)
+            (failure_row
+              (type_identifier))
+            (requirement_row
+              (type_identifier)))))
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (type_identifier)
+    (failure_row
+      (type_identifier)
+      (type_identifier))
+    (requirement_row
+      (type_identifier)
+      (type_identifier))
+    (block))
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter
+        (identifier)
+        (type_identifier)))
+    (block)))
+
+================================================================================
+Variables and types
+================================================================================
+
+const NAMES: [2]str = { "a", "b" }
+static state: *mut void = nullptr
+var call: *effect fn(T, ...) -> R ! u8 ? Runtime = f
+const sized: [Type.sizeOf<T>() + 1]u8 = {}
+const view: &mut Ledger.{ head, tail } = x
+extern environ: **const u8
+type Pair<K> = map.Entry<K, []const u8>
+var writer: &mut dyn Writer = out
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (array_type
+      (number_literal)
+      (type_identifier))
+    (initializer_list
+      (string_literal
+        (string_content))
       (string_literal
         (string_content))))
-  (function_declaration
-    (foreign_marker
-      (string_literal
-        (string_content)))
+  (variable_declaration
     (identifier)
-    (parameter_list)
-    (return_type
-      (type_path
-        (type_identifier)))
-    (block
-      (return_statement
-        (integer_literal)))))
-
-================================================================================
-Static conditionals
-================================================================================
-
-static if target.os == "linux" {
-  fn platform() -> string { return "linux" }
-} else static if wasm {
-} else {
-}
-
---------------------------------------------------------------------------------
-
-(source_file
-  (static_conditional_declaration
-    (infix_expression
-      (field_projection_expression
-        (identifier)
-        (field_identifier))
-      (string_literal
-        (string_content)))
-    (declaration_group
-      (function_declaration
-        (identifier)
-        (parameter_list)
-        (return_type
-          (type_path
-            (type_identifier)))
-        (block
-          (return_statement
-            (string_literal
-              (string_content))))))
-    (static_conditional_declaration
-      (identifier)
-      (declaration_group)
-      (declaration_group))))
-
-================================================================================
-Array column hint
-================================================================================
-
-const BITS: [u8; 256 / 4; 4] = [0, 1]
-
-fn f() {
-  let rows: [u8; 2; 1] = [0, 1]
-}
-
---------------------------------------------------------------------------------
-
-(source_file
-  (constant_declaration
+    (pointer_type
+      (type_identifier))
+    (null_literal))
+  (variable_declaration
     (identifier)
-    (fixed_array_type
-      (type_path
-        (type_identifier))
-      (infix_expression
-        (integer_literal)
-        (integer_literal))
-      (integer_literal))
-    (array_literal_expression
-      (integer_literal)
-      (integer_literal)))
-  (function_declaration
-    (identifier)
-    (parameter_list)
-    (block
-      (binding_statement
-        (identifier)
-        (fixed_array_type
-          (type_path
-            (type_identifier))
-          (integer_literal)
-          (integer_literal))
-        (array_literal_expression
-          (integer_literal)
-          (integer_literal))))))
-
-================================================================================
-Borrowed interface contracts
-================================================================================
-
-type Shared<'a> = &'a any codec.Decoder<i32, Error> + Concurrent
-type Exclusive = &mut any Sink
-fn identity(any: i32) -> i32 { return any }
-type any = i32
-type Alias = any
-
---------------------------------------------------------------------------------
-
-(source_file
-  (type_alias_declaration
-    name: (type_identifier)
-    type_parameters: (type_parameter_list
-      (lifetime_parameter
-        name: (lifetime)))
-    type: (reference_type
-      (lifetime)
-      type: (erased_type
-        contract: (applied_type
-          type: (type_path
-            namespace: (namespace_identifier)
-            name: (type_identifier))
-          arguments: (type_arguments
-            (type_path
-              (type_identifier))
-            (type_path
-              (type_identifier))))
-        contract: (type_path
-          (type_identifier)))))
-  (type_alias_declaration
-    name: (type_identifier)
-    type: (reference_type
-      type: (erased_type
-        contract: (type_path
-          (type_identifier)))))
-  (function_declaration
-    name: (identifier)
-    parameters: (parameter_list
-      (parameter
-        name: (identifier)
-        type: (type_path
+    (pointer_type
+      (function_type
+        (type_identifier)
+        (variadic_marker)
+        (type_identifier)
+        (failure_row
+          (type_identifier))
+        (requirement_row
           (type_identifier))))
-    return_type: (return_type
-      (type_path
+    (identifier))
+  (variable_declaration
+    (identifier)
+    (array_type
+      (binary_expression
+        (type_call
+          (generic_type
+            (qualified_type
+              (namespace_identifier)
+              (type_identifier))
+            (type_arguments
+              (type_identifier)))
+          (argument_list))
+        (number_literal))
+      (type_identifier))
+    (initializer_list))
+  (variable_declaration
+    (identifier)
+    (reference_type
+      (view_type
+        (type_identifier)
+        (identifier)
+        (identifier)))
+    (identifier))
+  (extern_declaration
+    (identifier)
+    (pointer_type
+      (pointer_type
+        (type_identifier))))
+  (type_declaration
+    (type_identifier)
+    (type_parameters
+      (type_parameter
         (type_identifier)))
-    body: (block
-      (return_statement
-        (identifier))))
-  (type_alias_declaration
-    name: (type_identifier)
-    type: (type_path
-      (type_identifier)))
-  (type_alias_declaration
-    name: (type_identifier)
-    type: (type_path
-      (type_identifier))))
+    (generic_type
+      (qualified_type
+        (namespace_identifier)
+        (type_identifier))
+      (type_arguments
+        (type_identifier)
+        (slice_type
+          (type_identifier)))))
+  (variable_declaration
+    (identifier)
+    (reference_type
+      (type_identifier))
+    (identifier)))
+
+================================================================================
+Tests and static declarations
+================================================================================
+
+test "adds" ! IoError {
+  expect(true)
+}
+
+static assert(Type.sizeOf<u8>() == 1)
+
+static if (Target.os == Os.Linux) {
+  const NAME = "linux"
+} else static if (true) {
+  @compileError("unsupported")
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (test_declaration
+    (string_literal
+      (string_content))
+    (failure_row
+      (type_identifier))
+    (block
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (boolean_literal))))))
+  (static_assert
+    (argument_list
+      (binary_expression
+        (call_expression
+          (generic_expression
+            (field_expression
+              (identifier)
+              (field_identifier))
+            (type_arguments
+              (type_identifier)))
+          (argument_list))
+        (number_literal))))
+  (static_if_declaration
+    (parenthesized_expression
+      (binary_expression
+        (field_expression
+          (identifier)
+          (field_identifier))
+        (field_expression
+          (identifier)
+          (field_identifier))))
+    (declaration_block
+      (variable_declaration
+        (identifier)
+        (string_literal
+          (string_content))))
+    (static_if_declaration
+      (parenthesized_expression
+        (boolean_literal))
+      (declaration_block
+        (compile_error
+          (builtin
+            (identifier))
+          (argument_list
+            (string_literal
+              (string_content))))))))
